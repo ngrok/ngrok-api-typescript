@@ -87,6 +87,7 @@
 								<li class="tsd-kind-property tsd-parent-kind-interface"><a href="datatypes.ServiceUser.html#createdAt" class="tsd-kind-icon">created<wbr>At</a></li>
 								<li class="tsd-kind-property tsd-parent-kind-interface"><a href="datatypes.ServiceUser.html#id" class="tsd-kind-icon">id</a></li>
 								<li class="tsd-kind-property tsd-parent-kind-interface"><a href="datatypes.ServiceUser.html#name" class="tsd-kind-icon">name</a></li>
+								<li class="tsd-kind-property tsd-parent-kind-interface"><a href="datatypes.ServiceUser.html#roles" class="tsd-kind-icon">roles</a></li>
 								<li class="tsd-kind-property tsd-parent-kind-interface"><a href="datatypes.ServiceUser.html#uri" class="tsd-kind-icon">uri</a></li>
 							</ul>
 						</section>
@@ -101,7 +102,7 @@
 					<div class="tsd-signature tsd-kind-icon">active<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/ngrok/ngrok-api-typescript/blob/fbbc742/src/datatypes.ts#L2139">datatypes.ts:2139</a></li>
+							<li>Defined in <a href="https://github.com/ngrok/ngrok-api-typescript/blob/512ac50/src/datatypes.ts#L2189">datatypes.ts:2189</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -116,7 +117,7 @@
 					<div class="tsd-signature tsd-kind-icon">created<wbr>At<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Date</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/ngrok/ngrok-api-typescript/blob/fbbc742/src/datatypes.ts#L2141">datatypes.ts:2141</a></li>
+							<li>Defined in <a href="https://github.com/ngrok/ngrok-api-typescript/blob/512ac50/src/datatypes.ts#L2191">datatypes.ts:2191</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -131,7 +132,7 @@
 					<div class="tsd-signature tsd-kind-icon">id<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/ngrok/ngrok-api-typescript/blob/fbbc742/src/datatypes.ts#L2133">datatypes.ts:2133</a></li>
+							<li>Defined in <a href="https://github.com/ngrok/ngrok-api-typescript/blob/512ac50/src/datatypes.ts#L2183">datatypes.ts:2183</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -146,7 +147,7 @@
 					<div class="tsd-signature tsd-kind-icon">name<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/ngrok/ngrok-api-typescript/blob/fbbc742/src/datatypes.ts#L2137">datatypes.ts:2137</a></li>
+							<li>Defined in <a href="https://github.com/ngrok/ngrok-api-typescript/blob/512ac50/src/datatypes.ts#L2187">datatypes.ts:2187</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -156,12 +157,27 @@
 					</div>
 				</section>
 				<section class="tsd-panel tsd-member tsd-kind-property tsd-parent-kind-interface">
+					<a name="roles" class="tsd-anchor"></a>
+					<h3>roles</h3>
+					<div class="tsd-signature tsd-kind-icon">roles<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span></div>
+					<aside class="tsd-sources">
+						<ul>
+							<li>Defined in <a href="https://github.com/ngrok/ngrok-api-typescript/blob/512ac50/src/datatypes.ts#L2193">datatypes.ts:2193</a></li>
+						</ul>
+					</aside>
+					<div class="tsd-comment tsd-typography">
+						<div class="lead">
+							<p>roles the service user holds, in a fixed order. Accepts developer, developer-readonly, and team-manager. Roles limit the service user&#39;s access tokens. They do not limit its API keys.</p>
+						</div>
+					</div>
+				</section>
+				<section class="tsd-panel tsd-member tsd-kind-property tsd-parent-kind-interface">
 					<a name="uri" class="tsd-anchor"></a>
 					<h3>uri</h3>
 					<div class="tsd-signature tsd-kind-icon">uri<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/ngrok/ngrok-api-typescript/blob/fbbc742/src/datatypes.ts#L2135">datatypes.ts:2135</a></li>
+							<li>Defined in <a href="https://github.com/ngrok/ngrok-api-typescript/blob/512ac50/src/datatypes.ts#L2185">datatypes.ts:2185</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -207,6 +223,9 @@
 							</li>
 							<li class=" tsd-kind-property tsd-parent-kind-interface">
 								<a href="datatypes.ServiceUser.html#name" class="tsd-kind-icon">name</a>
+							</li>
+							<li class=" tsd-kind-property tsd-parent-kind-interface">
+								<a href="datatypes.ServiceUser.html#roles" class="tsd-kind-icon">roles</a>
 							</li>
 							<li class=" tsd-kind-property tsd-parent-kind-interface">
 								<a href="datatypes.ServiceUser.html#uri" class="tsd-kind-icon">uri</a>

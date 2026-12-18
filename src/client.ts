@@ -26,12 +26,20 @@ export class Ngrok {
  ngrok that violate ngrok's terms of service.
    */
   public abuseReports: services.AbuseReports;
+  /**
+   * Access tokens are scoped bearer credentials for the ngrok agent, the ngrok
+ API, and the ngrok MCP server. A token acts as its owner, a user or a
+ service user, and can use only its scopes, and only while the owner's
+ current role still grants them. The token value is returned only when it
+ is created; store it securely.
+   */
+  public personalAccessTokens: services.PersonalAccessTokens;
   public agentIngresses: services.AgentIngresses;
   /**
    * API Keys are used to authenticate to the [ngrok
  API](https://ngrok.com/docs/api#authentication). You may use the API itself
  to provision and manage API Keys but you'll need to provision your first API
- key from the [API Keys page](https://dashboard.ngrok.com/api/keys) on your
+ key from the [API Keys page](https://dashboard.ngrok.com/api-keys) on your
  ngrok.com dashboard.
    */
   public apiKeys: services.APIKeys;
@@ -97,7 +105,7 @@ export class Ngrok {
   public reservedAddrs: services.ReservedAddrs;
   /**
    * Reserved Domains are hostnames that you can listen for traffic on. Domains
- can be used to listen for http, https or tls traffic. You may use a domain
+ can be used to listen for http, https, or tls traffic. You may use a domain
  that you own by creating a CNAME record specified in the returned resource.
  This CNAME record points traffic for that domain to ngrok's edge servers.
    */
@@ -225,12 +233,15 @@ export class Ngrok {
     this.httpClient = wretch()
       .url(baseUrl)
       .headers({
-        'User-Agent': 'ngrok-api-typescript/0.18.0/' + process.version,
+        'User-Agent': 'ngrok-api-typescript/0.19.0/' + process.version,
         'Ngrok-Version': '2',
       })
       .content('application/json')
       .auth('Bearer ' + this.token);
     this.abuseReports = new services.AbuseReports(this.httpClient);
+    this.personalAccessTokens = new services.PersonalAccessTokens(
+      this.httpClient
+    );
     this.agentIngresses = new services.AgentIngresses(this.httpClient);
     this.apiKeys = new services.APIKeys(this.httpClient);
     this.applicationSessions = new services.ApplicationSessions(
