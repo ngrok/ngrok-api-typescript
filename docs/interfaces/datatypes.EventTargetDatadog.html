@@ -84,8 +84,10 @@
 							<h3>Properties</h3>
 							<ul class="tsd-index-list">
 								<li class="tsd-kind-property tsd-parent-kind-interface"><a href="datatypes.EventTargetDatadog.html#apiKey" class="tsd-kind-icon">api<wbr>Key</a></li>
+								<li class="tsd-kind-property tsd-parent-kind-interface"><a href="datatypes.EventTargetDatadog.html#authScheme" class="tsd-kind-icon">auth<wbr>Scheme</a></li>
 								<li class="tsd-kind-property tsd-parent-kind-interface"><a href="datatypes.EventTargetDatadog.html#ddsite" class="tsd-kind-icon">ddsite</a></li>
 								<li class="tsd-kind-property tsd-parent-kind-interface"><a href="datatypes.EventTargetDatadog.html#ddtags" class="tsd-kind-icon">ddtags</a></li>
+								<li class="tsd-kind-property tsd-parent-kind-interface"><a href="datatypes.EventTargetDatadog.html#intakeHost" class="tsd-kind-icon">intake<wbr>Host</a></li>
 								<li class="tsd-kind-property tsd-parent-kind-interface"><a href="datatypes.EventTargetDatadog.html#service" class="tsd-kind-icon">service</a></li>
 							</ul>
 						</section>
@@ -100,7 +102,7 @@
 					<div class="tsd-signature tsd-kind-icon">api<wbr>Key<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/ngrok/ngrok-api-typescript/blob/fbbc742/src/datatypes.ts#L1647">datatypes.ts:1647</a></li>
+							<li>Defined in <a href="https://github.com/ngrok/ngrok-api-typescript/blob/512ac50/src/datatypes.ts#L1693">datatypes.ts:1693</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -110,12 +112,27 @@
 					</div>
 				</section>
 				<section class="tsd-panel tsd-member tsd-kind-property tsd-parent-kind-interface">
+					<a name="authScheme" class="tsd-anchor"></a>
+					<h3><span class="tsd-flag ts-flagOptional">Optional</span> auth<wbr>Scheme</h3>
+					<div class="tsd-signature tsd-kind-icon">auth<wbr>Scheme<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
+					<aside class="tsd-sources">
+						<ul>
+							<li>Defined in <a href="https://github.com/ngrok/ngrok-api-typescript/blob/512ac50/src/datatypes.ts#L1703">datatypes.ts:1703</a></li>
+						</ul>
+					</aside>
+					<div class="tsd-comment tsd-typography">
+						<div class="lead">
+							<p>How to send the API key. dd_api_key (the default) sends the DD-API-KEY header. bearer sends an Authorization: Bearer header.</p>
+						</div>
+					</div>
+				</section>
+				<section class="tsd-panel tsd-member tsd-kind-property tsd-parent-kind-interface">
 					<a name="ddsite" class="tsd-anchor"></a>
 					<h3><span class="tsd-flag ts-flagOptional">Optional</span> ddsite</h3>
 					<div class="tsd-signature tsd-kind-icon">ddsite<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/ngrok/ngrok-api-typescript/blob/fbbc742/src/datatypes.ts#L1653">datatypes.ts:1653</a></li>
+							<li>Defined in <a href="https://github.com/ngrok/ngrok-api-typescript/blob/512ac50/src/datatypes.ts#L1699">datatypes.ts:1699</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -130,7 +147,7 @@
 					<div class="tsd-signature tsd-kind-icon">ddtags<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/ngrok/ngrok-api-typescript/blob/fbbc742/src/datatypes.ts#L1649">datatypes.ts:1649</a></li>
+							<li>Defined in <a href="https://github.com/ngrok/ngrok-api-typescript/blob/512ac50/src/datatypes.ts#L1695">datatypes.ts:1695</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -140,12 +157,27 @@
 					</div>
 				</section>
 				<section class="tsd-panel tsd-member tsd-kind-property tsd-parent-kind-interface">
+					<a name="intakeHost" class="tsd-anchor"></a>
+					<h3><span class="tsd-flag ts-flagOptional">Optional</span> intake<wbr>Host</h3>
+					<div class="tsd-signature tsd-kind-icon">intake<wbr>Host<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
+					<aside class="tsd-sources">
+						<ul>
+							<li>Defined in <a href="https://github.com/ngrok/ngrok-api-typescript/blob/512ac50/src/datatypes.ts#L1701">datatypes.ts:1701</a></li>
+						</ul>
+					</aside>
+					<div class="tsd-comment tsd-typography">
+						<div class="lead">
+							<p>Hostname of a Datadog-compatible log intake to send events to instead of a Datadog site, with an optional path prefix such as intake.example.com/dd. Events go to the /api/v2/logs path after the prefix over HTTPS. Set either this or ddsite, not both.</p>
+						</div>
+					</div>
+				</section>
+				<section class="tsd-panel tsd-member tsd-kind-property tsd-parent-kind-interface">
 					<a name="service" class="tsd-anchor"></a>
 					<h3><span class="tsd-flag ts-flagOptional">Optional</span> service</h3>
 					<div class="tsd-signature tsd-kind-icon">service<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/ngrok/ngrok-api-typescript/blob/fbbc742/src/datatypes.ts#L1651">datatypes.ts:1651</a></li>
+							<li>Defined in <a href="https://github.com/ngrok/ngrok-api-typescript/blob/512ac50/src/datatypes.ts#L1697">datatypes.ts:1697</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -184,10 +216,16 @@
 								<a href="datatypes.EventTargetDatadog.html#apiKey" class="tsd-kind-icon">api<wbr>Key</a>
 							</li>
 							<li class=" tsd-kind-property tsd-parent-kind-interface">
+								<a href="datatypes.EventTargetDatadog.html#authScheme" class="tsd-kind-icon">auth<wbr>Scheme</a>
+							</li>
+							<li class=" tsd-kind-property tsd-parent-kind-interface">
 								<a href="datatypes.EventTargetDatadog.html#ddsite" class="tsd-kind-icon">ddsite</a>
 							</li>
 							<li class=" tsd-kind-property tsd-parent-kind-interface">
 								<a href="datatypes.EventTargetDatadog.html#ddtags" class="tsd-kind-icon">ddtags</a>
+							</li>
+							<li class=" tsd-kind-property tsd-parent-kind-interface">
+								<a href="datatypes.EventTargetDatadog.html#intakeHost" class="tsd-kind-icon">intake<wbr>Host</a>
 							</li>
 							<li class=" tsd-kind-property tsd-parent-kind-interface">
 								<a href="datatypes.EventTargetDatadog.html#service" class="tsd-kind-icon">service</a>

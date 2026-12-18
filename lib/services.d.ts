@@ -9,13 +9,51 @@ export declare class AbuseReports {
     /** Do not construct this object directly, use the <code>abuseReports</code> property of an <code>Ngrok</code> client object instead. */
     constructor(httpClient: Wretcher);
     /**
-     * Creates a new abuse report which will be reviewed by our system and abuse response team. This API is only available to authorized accounts. Contact abuse@ngrok.com to request access
+     * Creates a new abuse report which will be reviewed by the ngrok abuse system and response team. This API is only available to authorized accounts. Contact abuse@ngrok.com to request access
      */
     create(arg: datatypes.AbuseReportCreate): Promise<datatypes.AbuseReport>;
     /**
      * Get the detailed status of abuse report by ID.
      */
     get(id: any): Promise<datatypes.AbuseReport>;
+}
+/**
+ * Access tokens are scoped bearer credentials for the ngrok agent, the ngrok
+ API, and the ngrok MCP server. A token acts as its owner, a user or a
+ service user, and can use only its scopes, and only while the owner's
+ current role still grants them. The token value is returned only when it
+ is created; store it securely.
+ */
+export declare class PersonalAccessTokens {
+    private httpClient;
+    /** Do not construct this object directly, use the <code>personalAccessTokens</code> property of an <code>Ngrok</code> client object instead. */
+    constructor(httpClient: Wretcher);
+    /**
+     * Create a new access token. The token value is returned only in this response and can't be retrieved later. If you lose it, create a new token.
+     */
+    create(arg: datatypes.PersonalAccessTokenCreate): Promise<datatypes.PersonalAccessToken>;
+    /**
+     * Delete an access token by ID. The token stops working within about two minutes and disappears from Get/List, but is not permanently removed -- it may be restored by an ngrok operator as part of a support request. Agents that connected with the token disconnect when it stops working, and they cannot reconnect with it.
+     */
+    delete(id: any): Promise<void>;
+    /**
+     * Revoke an access token by ID. The token stops working within about two minutes. Unlike Delete, a revoked token remains visible in Get/List responses. Agents that connected with the token disconnect when it stops working, and they cannot reconnect with it.
+     */
+    revoke(id: any): Promise<void>;
+    /**
+     * Get an access token by ID.
+     */
+    get(id: any): Promise<datatypes.PersonalAccessToken>;
+    /**
+     * List all access tokens for this account
+     */
+    list(beforeId?: string, limit?: string): Promise<Array<datatypes.PersonalAccessToken>>;
+    private _pagedList;
+    private _asyncList;
+    /**
+     * Update the description or scopes of an access token by ID.
+     */
+    update(arg: datatypes.PersonalAccessTokenUpdate): Promise<datatypes.PersonalAccessToken>;
 }
 export declare class AgentIngresses {
     private httpClient;
@@ -48,7 +86,7 @@ export declare class AgentIngresses {
  * API Keys are used to authenticate to the [ngrok
  API](https://ngrok.com/docs/api#authentication). You may use the API itself
  to provision and manage API Keys but you'll need to provision your first API
- key from the [API Keys page](https://dashboard.ngrok.com/api/keys) on your
+ key from the [API Keys page](https://dashboard.ngrok.com/api-keys) on your
  ngrok.com dashboard.
  */
 export declare class APIKeys {
@@ -678,7 +716,7 @@ export declare class Endpoints {
     /** Do not construct this object directly, use the <code>endpoints</code> property of an <code>Ngrok</code> client object instead. */
     constructor(httpClient: Wretcher);
     /**
-     * Create an endpoint, currently available only for cloud endpoints
+     * Create an endpoint, currently available only for Cloud Endpoints
      */
     create(arg: datatypes.EndpointCreate): Promise<datatypes.Endpoint>;
     /**
@@ -692,11 +730,11 @@ export declare class Endpoints {
      */
     get(id: any): Promise<datatypes.Endpoint>;
     /**
-     * Update an Endpoint by ID, currently available only for cloud endpoints
+     * Update an Endpoint by ID, currently available only for Cloud Endpoints
      */
     update(arg: datatypes.EndpointUpdate): Promise<datatypes.Endpoint>;
     /**
-     * Delete an Endpoint by ID, currently available only for cloud endpoints
+     * Delete an Endpoint by ID, currently available only for Cloud Endpoints
      */
     delete(id: any): Promise<void>;
 }
@@ -912,7 +950,7 @@ export declare class ReservedAddrs {
 }
 /**
  * Reserved Domains are hostnames that you can listen for traffic on. Domains
- can be used to listen for http, https or tls traffic. You may use a domain
+ can be used to listen for http, https, or tls traffic. You may use a domain
  that you own by creating a CNAME record specified in the returned resource.
  This CNAME record points traffic for that domain to ngrok's edge servers.
  */

@@ -23,7 +23,7 @@ npm install @ngrok/ngrok-api
 
 ## Support
 
-The best place to get support using this library is through the [ngrok Slack Community](https://ngrok.com/slack). If you find any bugs, please contribute by opening a [new GitHub issue](https://github.com/ngrok/ngrok-api-typescript/issues/new/choose).
+The best place to get support using this library is by opening a [new GitHub issue](https://github.com/ngrok/ngrok-api-typescript/issues/new/choose). For account or billing questions, contact [ngrok support](https://ngrok.com/support).
 
 ## Documentation
 
@@ -32,23 +32,17 @@ TypeScript API documentation](https://typescript-api.docs.ngrok.com)
 
 ### Quickstart
 
-After you've installed the package, you'll need an API Key. Create one on the
-[API Keys page of your ngrok dashboard](https://dashboard.ngrok.com/api/keys).
-
-In your application's code, initialize an `Ngrok` client object with an API
-key. API resources can be accessed as properties of the `Ngrok` object.
+Create an [access token](https://ngrok.com/docs/iam/access-tokens) with `endpoints:read`. Set
+`NGROK_API_KEY` to the token, then pass it to the `Ngrok` client.
 
 ```typescript
 import { Ngrok } from '@ngrok/ngrok-api';
 
 const ngrok = new Ngrok({
-  apiToken: '<API KEY>',
+  apiToken: process.env.NGROK_API_KEY!,
 });
 
-const domain = await ngrok.domains.create({
-  name: 'your-name.ngrok.io',
-});
-console.log(domain);
+console.log(await ngrok.endpoints.list());
 ```
 
 ### Automatic Paging
@@ -62,7 +56,7 @@ API for you behind the scenes.
 import { Ngrok } from '@ngrok/ngrok-api';
 
 const ngrok = new Ngrok({
-  apiToken: '<API KEY>',
+  apiToken: process.env.NGROK_API_KEY!,
 });
 
 (await ngrok.tunnels.list()).forEach(t => console.log(t));

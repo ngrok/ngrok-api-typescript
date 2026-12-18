@@ -62,6 +62,52 @@ export interface AbuseReportCreate {
     /** arbitrary user-defined data about this abuse report. Optional, max 4096 bytes. */
     metadata?: string;
 }
+export interface PersonalAccessTokenCreate {
+    /** human-readable description of this token. Optional, max 255 bytes. */
+    description?: string;
+    /** optional expiration time for this token. If unset the token does not expire. */
+    expiresAt?: Date;
+    /** scopes this token can use, for example `["endpoints:read"]`. Each must be a scope you can grant. */
+    scopes?: Array<string>;
+    /** optional rules that limit what this token can reach. `bind:` rules limit the endpoints its agent can start. `traffic_policy:deny` stops its agent from setting a traffic policy. The acl doesn't limit the API calls the token's scopes allow. */
+    acl?: Array<string>;
+}
+export interface PersonalAccessToken {
+    /** unique identifier of the access token */
+    id: string;
+    /** URI of this access token API resource */
+    uri: string;
+    /** human-readable description of this token */
+    description?: string;
+    /** opaque bearer token secret. **Only present in the Create response.** */
+    token?: string;
+    /** timestamp when the token was created, RFC 3339 format */
+    createdAt: Date;
+    /** optional expiration time, RFC 3339 format. Omitted if the token does not expire. */
+    expiresAt?: Date;
+    /** optional timestamp when the token was revoked, RFC 3339 format. Omitted if not revoked. */
+    revokedAt?: Date;
+    /** scopes this token was granted. Effective access is also limited by the owner's current role. */
+    scopes: Array<string>;
+    /** rules that limit what this token can reach. Empty if the token has no acl. */
+    acl: Array<string>;
+}
+export interface PersonalAccessTokenUpdate {
+    /** unique identifier of the access token to update */
+    id: string;
+    /** human-readable description of this token. Optional, max 255 bytes. */
+    description?: string;
+    /** replaces the token's scopes. Omit to keep them. */
+    scopes?: Array<string>;
+}
+export interface PersonalAccessTokenList {
+    /** list of access tokens visible to the authenticated account */
+    tokens: Array<PersonalAccessToken>;
+    /** URI of the access token API resource list */
+    uri: string;
+    /** URI for the next page of results, or null if there are no more pages. */
+    nextPageUri?: string;
+}
 export interface AgentIngressCreate {
     /** human-readable description of the use of this Agent Ingress. optional, max 255 bytes. */
     description?: string;
@@ -215,15 +261,15 @@ export interface BrowserSession {
 export interface UserAgent {
     /** raw User-Agent request header */
     raw: string;
-    /** browser name (e.g. Chrome) */
+    /** browser name (for example, Chrome) */
     browserName?: string;
-    /** browser version (e.g. 102) */
+    /** browser version (for example, 102) */
     browserVersion?: string;
-    /** type of device (e.g. Desktop) */
+    /** type of device (for example, Desktop) */
     deviceType?: string;
-    /** operating system name (e.g. MacOS) */
+    /** operating system name (for example, MacOS) */
     osName?: string;
-    /** operating system version (e.g. 10.15.7) */
+    /** operating system version (for example, 10.15.7) */
     osVersion?: string;
 }
 export interface Location {
@@ -267,9 +313,9 @@ export interface ApplicationUserList {
     nextPageUri?: string;
 }
 export interface IdentityProvider {
-    /** name of the identity provider (e.g. Google) */
+    /** name of the identity provider (for example, Google) */
     name: string;
-    /** URL of the identity provider (e.g. https://accounts.google.com) */
+    /** URL of the identity provider (for example, https://accounts.google.com) */
     url: string;
 }
 export interface TunnelSession {
@@ -451,7 +497,7 @@ export interface TunnelGroupBackend {
     description?: string;
     /** arbitrary user-defined machine-readable data of this backend. Optional */
     metadata?: string;
-    /** labels to watch for tunnels on, e.g. app->foo, dc->bar */
+    /** labels to watch for tunnels on, for example app->foo, dc->bar */
     labels: Map<string, string>;
     /** tunnels matching this backend */
     tunnels: Array<Ref>;
@@ -461,7 +507,7 @@ export interface TunnelGroupBackendCreate {
     description?: string;
     /** arbitrary user-defined machine-readable data of this backend. Optional */
     metadata?: string;
-    /** labels to watch for tunnels on, e.g. app->foo, dc->bar */
+    /** labels to watch for tunnels on, for example app->foo, dc->bar */
     labels: Map<string, string>;
 }
 export interface TunnelGroupBackendUpdate {
@@ -470,7 +516,7 @@ export interface TunnelGroupBackendUpdate {
     description?: string;
     /** arbitrary user-defined machine-readable data of this backend. Optional */
     metadata?: string;
-    /** labels to watch for tunnels on, e.g. app->foo, dc->bar */
+    /** labels to watch for tunnels on, for example app->foo, dc->bar */
     labels: Map<string, string>;
 }
 export interface TunnelGroupBackendList {
@@ -523,32 +569,32 @@ export interface WeightedBackendList {
 export interface BotUser {
     /** unique API key resource identifier */
     id: string;
-    /** URI to the API resource of this bot user */
+    /** URI to the API resource of this service user */
     uri: string;
-    /** human-readable name used to identify the bot */
+    /** human-readable name used to identify the service user */
     name: string;
-    /** whether or not the bot is active */
+    /** whether or not the service user is active */
     active: boolean;
     /** timestamp when the api key was created, RFC 3339 format */
     createdAt: Date;
 }
 export interface BotUserCreate {
-    /** human-readable name used to identify the bot */
+    /** human-readable name used to identify the service user */
     name: string;
-    /** whether or not the bot is active */
+    /** whether or not the service user is active */
     active?: boolean;
 }
 export interface BotUserUpdate {
     id: string;
-    /** human-readable name used to identify the bot */
+    /** human-readable name used to identify the service user */
     name?: string;
-    /** whether or not the bot is active */
+    /** whether or not the service user is active */
     active?: boolean;
 }
 export interface BotUserList {
-    /** the list of all bot users on this account */
+    /** the list of all service users on this account */
     botUsers: Array<BotUser>;
-    /** URI of the bot users list API resource */
+    /** URI of the service users list API resource */
     uri: string;
     /** URI of the next page, or null if there is no next page */
     nextPageUri?: string;
@@ -605,7 +651,7 @@ export interface CredentialCreate {
     description?: string;
     /** arbitrary user-defined machine-readable data of this credential. Optional, max 4096 bytes. */
     metadata?: string;
-    /** optional list of ACL rules. If unspecified, the credential will have no restrictions. The only allowed ACL rule at this time is the `bind` rule. The `bind` rule allows the caller to restrict what domains, addresses, and labels the token is allowed to bind. For example, to allow the token to open a tunnel on example.ngrok.io your ACL would include the rule `bind:example.ngrok.io`. Bind rules for domains may specify a leading wildcard to match multiple domains with a common suffix. For example, you may specify a rule of `bind:*.example.com` which will allow `x.example.com`, `y.example.com`, `*.example.com`, etc. Bind rules for labels may specify a wildcard key and/or value to match multiple labels. For example, you may specify a rule of `bind:*=example` which will allow `x=example`, `y=example`, etc. A rule of `'*'` is equivalent to no acl at all and will explicitly permit all actions. */
+    /** optional list of ACL rules. If unspecified, the credential will have no restrictions. ACL rules include the `bind` rule and the `traffic_policy:deny` rule. The `bind` rule allows the caller to restrict what domains, addresses, and labels the token is allowed to bind. For example, to allow the token to open a tunnel on example.ngrok.io your ACL would include the rule `bind:example.ngrok.io`. Bind rules for domains may specify a leading wildcard to match multiple domains with a common suffix. For example, you may specify a rule of `bind:*.example.com` which will allow `x.example.com`, `y.example.com`, `*.example.com`, etc. Bind rules for labels may specify a wildcard key and/or value to match multiple labels. For example, you may specify a rule of `bind:*=example` which will allow `x=example`, `y=example`, etc. The `traffic_policy:deny` rule stops the token from setting a Traffic Policy on its agent endpoints. Without it, an agent can use a Traffic Policy to forward traffic to any other endpoint in the account. This is true even when `bind` rules restrict the endpoints it can create. A rule of `'*'` permits all binds. It does not override `traffic_policy:deny`. */
     acl: Array<string>;
     /** If supplied at credential creation, ownership will be assigned to the specified User or Service User. Only admins may specify an owner other than themselves. Defaults to the authenticated User or Service User. Accepts one of: User ID, User email, or SCIM User ID. */
     ownerId?: string;
@@ -616,7 +662,7 @@ export interface CredentialUpdate {
     description?: string;
     /** arbitrary user-defined machine-readable data of this credential. Optional, max 4096 bytes. */
     metadata?: string;
-    /** optional list of ACL rules. If unspecified, the credential will have no restrictions. The only allowed ACL rule at this time is the `bind` rule. The `bind` rule allows the caller to restrict what domains, addresses, and labels the token is allowed to bind. For example, to allow the token to open a tunnel on example.ngrok.io your ACL would include the rule `bind:example.ngrok.io`. Bind rules for domains may specify a leading wildcard to match multiple domains with a common suffix. For example, you may specify a rule of `bind:*.example.com` which will allow `x.example.com`, `y.example.com`, `*.example.com`, etc. Bind rules for labels may specify a wildcard key and/or value to match multiple labels. For example, you may specify a rule of `bind:*=example` which will allow `x=example`, `y=example`, etc. A rule of `'*'` is equivalent to no acl at all and will explicitly permit all actions. */
+    /** optional list of ACL rules. If unspecified, the credential will have no restrictions. ACL rules include the `bind` rule and the `traffic_policy:deny` rule. The `bind` rule allows the caller to restrict what domains, addresses, and labels the token is allowed to bind. For example, to allow the token to open a tunnel on example.ngrok.io your ACL would include the rule `bind:example.ngrok.io`. Bind rules for domains may specify a leading wildcard to match multiple domains with a common suffix. For example, you may specify a rule of `bind:*.example.com` which will allow `x.example.com`, `y.example.com`, `*.example.com`, etc. Bind rules for labels may specify a wildcard key and/or value to match multiple labels. For example, you may specify a rule of `bind:*=example` which will allow `x=example`, `y=example`, etc. The `traffic_policy:deny` rule stops the token from setting a Traffic Policy on its agent endpoints. Without it, an agent can use a Traffic Policy to forward traffic to any other endpoint in the account. This is true even when `bind` rules restrict the endpoints it can create. A rule of `'*'` permits all binds. It does not override `traffic_policy:deny`. */
     acl?: Array<string>;
 }
 export interface Credential {
@@ -632,7 +678,7 @@ export interface Credential {
     metadata?: string;
     /** the credential's authtoken that can be used to authenticate an ngrok agent. **This value is only available one time, on the API response from credential creation, otherwise it is null.** */
     token?: string;
-    /** optional list of ACL rules. If unspecified, the credential will have no restrictions. The only allowed ACL rule at this time is the `bind` rule. The `bind` rule allows the caller to restrict what domains, addresses, and labels the token is allowed to bind. For example, to allow the token to open a tunnel on example.ngrok.io your ACL would include the rule `bind:example.ngrok.io`. Bind rules for domains may specify a leading wildcard to match multiple domains with a common suffix. For example, you may specify a rule of `bind:*.example.com` which will allow `x.example.com`, `y.example.com`, `*.example.com`, etc. Bind rules for labels may specify a wildcard key and/or value to match multiple labels. For example, you may specify a rule of `bind:*=example` which will allow `x=example`, `y=example`, etc. A rule of `'*'` is equivalent to no acl at all and will explicitly permit all actions. */
+    /** optional list of ACL rules. If unspecified, the credential will have no restrictions. ACL rules include the `bind` rule and the `traffic_policy:deny` rule. The `bind` rule allows the caller to restrict what domains, addresses, and labels the token is allowed to bind. For example, to allow the token to open a tunnel on example.ngrok.io your ACL would include the rule `bind:example.ngrok.io`. Bind rules for domains may specify a leading wildcard to match multiple domains with a common suffix. For example, you may specify a rule of `bind:*.example.com` which will allow `x.example.com`, `y.example.com`, `*.example.com`, etc. Bind rules for labels may specify a wildcard key and/or value to match multiple labels. For example, you may specify a rule of `bind:*=example` which will allow `x=example`, `y=example`, etc. The `traffic_policy:deny` rule stops the token from setting a Traffic Policy on its agent endpoints. Without it, an agent can use a Traffic Policy to forward traffic to any other endpoint in the account. This is true even when `bind` rules restrict the endpoints it can create. A rule of `'*'` permits all binds. It does not override `traffic_policy:deny`. */
     acl: Array<string>;
     /** If supplied at credential creation, ownership will be assigned to the specified User or Service User. Only admins may specify an owner other than themselves. Defaults to the authenticated User or Service User. Accepts one of: User ID, User email, or SCIM User ID. */
     ownerId?: string;
@@ -764,13 +810,13 @@ export interface EndpointOAuthGitHub {
     clientId?: string;
     /** the OAuth app client secret. retrieve if from the identity provider's dashboard where you created your own OAuth app. optional, see all of the caveats in the docs for `client_id`. */
     clientSecret?: string;
-    /** a list of provider-specific OAuth scopes with the permissions your OAuth app would like to ask for. these may not be set if you are using the ngrok-managed oauth app (i.e. you must pass both `client_id` and `client_secret` to set scopes) */
+    /** a list of provider-specific OAuth scopes with the permissions your OAuth app would like to ask for. these may not be set if you are using the ngrok-managed oauth app (that is, you must pass both `client_id` and `client_secret` to set scopes) */
     scopes?: Array<string>;
     /** a list of email addresses of users authenticated by identity provider who are allowed access to the endpoint */
     emailAddresses?: Array<string>;
     /** a list of email domains of users authenticated by identity provider who are allowed access to the endpoint */
     emailDomains?: Array<string>;
-    /** a list of github teams identifiers. users will be allowed access to the endpoint if they are a member of any of these teams. identifiers should be in the 'slug' format qualified with the org name, e.g. `org-name/team-name` */
+    /** a list of github teams identifiers. users will be allowed access to the endpoint if they are a member of any of these teams. identifiers should be in the 'slug' format qualified with the org name, for example `org-name/team-name` */
     teams?: Array<string>;
     /** a list of github org identifiers. users who are members of any of the listed organizations will be allowed access. identifiers should be the organization's 'slug' */
     organizations?: Array<string>;
@@ -780,7 +826,7 @@ export interface EndpointOAuthFacebook {
     clientId?: string;
     /** the OAuth app client secret. retrieve if from the identity provider's dashboard where you created your own OAuth app. optional, see all of the caveats in the docs for `client_id`. */
     clientSecret?: string;
-    /** a list of provider-specific OAuth scopes with the permissions your OAuth app would like to ask for. these may not be set if you are using the ngrok-managed oauth app (i.e. you must pass both `client_id` and `client_secret` to set scopes) */
+    /** a list of provider-specific OAuth scopes with the permissions your OAuth app would like to ask for. these may not be set if you are using the ngrok-managed oauth app (that is, you must pass both `client_id` and `client_secret` to set scopes) */
     scopes: Array<string>;
     /** a list of email addresses of users authenticated by identity provider who are allowed access to the endpoint */
     emailAddresses: Array<string>;
@@ -792,7 +838,7 @@ export interface EndpointOAuthMicrosoft {
     clientId?: string;
     /** the OAuth app client secret. retrieve if from the identity provider's dashboard where you created your own OAuth app. optional, see all of the caveats in the docs for `client_id`. */
     clientSecret?: string;
-    /** a list of provider-specific OAuth scopes with the permissions your OAuth app would like to ask for. these may not be set if you are using the ngrok-managed oauth app (i.e. you must pass both `client_id` and `client_secret` to set scopes) */
+    /** a list of provider-specific OAuth scopes with the permissions your OAuth app would like to ask for. these may not be set if you are using the ngrok-managed oauth app (that is, you must pass both `client_id` and `client_secret` to set scopes) */
     scopes: Array<string>;
     /** a list of email addresses of users authenticated by identity provider who are allowed access to the endpoint */
     emailAddresses: Array<string>;
@@ -804,7 +850,7 @@ export interface EndpointOAuthGoogle {
     clientId?: string;
     /** the OAuth app client secret. retrieve if from the identity provider's dashboard where you created your own OAuth app. optional, see all of the caveats in the docs for `client_id`. */
     clientSecret?: string;
-    /** a list of provider-specific OAuth scopes with the permissions your OAuth app would like to ask for. these may not be set if you are using the ngrok-managed oauth app (i.e. you must pass both `client_id` and `client_secret` to set scopes) */
+    /** a list of provider-specific OAuth scopes with the permissions your OAuth app would like to ask for. these may not be set if you are using the ngrok-managed oauth app (that is, you must pass both `client_id` and `client_secret` to set scopes) */
     scopes: Array<string>;
     /** a list of email addresses of users authenticated by identity provider who are allowed access to the endpoint */
     emailAddresses: Array<string>;
@@ -852,9 +898,9 @@ export interface EndpointSAML {
     maximumDuration: number;
     /** The full XML IdP EntityDescriptor. Your IdP may provide this to you as a a file to download or as a URL. */
     idpMetadata: string;
-    /** If true, indicates that whenever we redirect a user to the IdP for authentication that the IdP must prompt the user for authentication credentials even if the user already has a valid session with the IdP. */
+    /** If true, indicates that whenever ngrok redirects a user to the IdP for authentication that the IdP must prompt the user for authentication credentials even if the user already has a valid session with the IdP. */
     forceAuthn: boolean;
-    /** If true, the IdP may initiate a login directly (e.g. the user does not need to visit the endpoint first and then be redirected). The IdP should set the `RelayState` parameter to the target URL of the resource they want the user to be redirected to after the SAML login assertion has been processed. */
+    /** If true, the IdP may initiate a login directly (for example, the user does not need to visit the endpoint first and then be redirected). The IdP should set the `RelayState` parameter to the target URL of the resource they want the user to be redirected to after the SAML login assertion has been processed. */
     allowIdpInitiated?: boolean;
     /** If present, only users who are a member of one of the listed groups may access the target endpoint. */
     authorizedGroups: Array<string>;
@@ -864,7 +910,7 @@ export interface EndpointSAML {
     assertionConsumerServiceUrl: string;
     /** The public URL of the SP's Single Logout Service. This is where the IdP will redirect to during a single logout flow. This will optionally need to be specified to the IdP as configuration. */
     singleLogoutUrl: string;
-    /** PEM-encoded x.509 certificate of the key pair that is used to sign all SAML requests that the ngrok SP makes to the IdP. Many IdPs do not support request signing verification, but we highly recommend specifying this in the IdP's configuration if it is supported. */
+    /** PEM-encoded x.509 certificate of the key pair that is used to sign all SAML requests that the ngrok SP makes to the IdP. Many IdPs do not support request signing verification, but ngrok highly recommends specifying this in the IdP's configuration if it is supported. */
     requestSigningCertificatePem: string;
     /** A public URL where the SP's metadata is hosted. If an IdP supports dynamic configuration, this is the URL it can use to retrieve the SP metadata. */
     metadataUrl: string;
@@ -884,9 +930,9 @@ export interface EndpointSAMLMutate {
     maximumDuration: number;
     /** The full XML IdP EntityDescriptor. Your IdP may provide this to you as a a file to download or as a URL. */
     idpMetadata: string;
-    /** If true, indicates that whenever we redirect a user to the IdP for authentication that the IdP must prompt the user for authentication credentials even if the user already has a valid session with the IdP. */
+    /** If true, indicates that whenever ngrok redirects a user to the IdP for authentication that the IdP must prompt the user for authentication credentials even if the user already has a valid session with the IdP. */
     forceAuthn: boolean;
-    /** If true, the IdP may initiate a login directly (e.g. the user does not need to visit the endpoint first and then be redirected). The IdP should set the `RelayState` parameter to the target URL of the resource they want the user to be redirected to after the SAML login assertion has been processed. */
+    /** If true, the IdP may initiate a login directly (for example, the user does not need to visit the endpoint first and then be redirected). The IdP should set the `RelayState` parameter to the target URL of the resource they want the user to be redirected to after the SAML login assertion has been processed. */
     allowIdpInitiated?: boolean;
     /** If present, only users who are a member of one of the listed groups may access the target endpoint. */
     authorizedGroups: Array<string>;
@@ -937,7 +983,7 @@ export interface EndpointUserAgentFilter {
 export interface EndpointTrafficPolicy {
     /** `true` if the module will be applied to traffic, `false` to disable. default `true` if unspecified */
     enabled?: boolean;
-    /** the traffic policy that should be applied to the traffic on your endpoint. */
+    /** the Traffic Policy that should be applied to the traffic on your endpoint. */
     value: string;
 }
 export interface EdgeRouteItem {
@@ -980,7 +1026,7 @@ export interface HTTPSEdgeRouteCreate {
     /** websocket to tcp adapter configuration or `null` */
     websocketTcpConverter?: EndpointWebsocketTCPConverter;
     userAgentFilter?: EndpointUserAgentFilter;
-    /** the traffic policy associated with this edge or null */
+    /** the Traffic Policy associated with this edge or null */
     trafficPolicy?: EndpointTrafficPolicy;
 }
 export interface HTTPSEdgeRouteUpdate {
@@ -1019,7 +1065,7 @@ export interface HTTPSEdgeRouteUpdate {
     /** websocket to tcp adapter configuration or `null` */
     websocketTcpConverter?: EndpointWebsocketTCPConverter;
     userAgentFilter?: EndpointUserAgentFilter;
-    /** the traffic policy associated with this edge or null */
+    /** the Traffic Policy associated with this edge or null */
     trafficPolicy?: EndpointTrafficPolicy;
 }
 export interface HTTPSEdgeRoute {
@@ -1062,7 +1108,7 @@ export interface HTTPSEdgeRoute {
     /** websocket to tcp adapter configuration or `null` */
     websocketTcpConverter?: EndpointWebsocketTCPConverter;
     userAgentFilter?: EndpointUserAgentFilter;
-    /** the traffic policy associated with this edge or null */
+    /** the Traffic Policy associated with this edge or null */
     trafficPolicy?: EndpointTrafficPolicy;
 }
 export interface HTTPSEdgeList {
@@ -1223,7 +1269,7 @@ export interface TCPEdgeCreate {
     /** edge modules */
     backend?: EndpointBackendMutate;
     ipRestriction?: EndpointIPPolicyMutate;
-    /** the traffic policy associated with this edge or null */
+    /** the Traffic Policy associated with this edge or null */
     trafficPolicy?: EndpointTrafficPolicy;
 }
 export interface TCPEdgeUpdate {
@@ -1238,7 +1284,7 @@ export interface TCPEdgeUpdate {
     /** edge modules */
     backend?: EndpointBackendMutate;
     ipRestriction?: EndpointIPPolicyMutate;
-    /** the traffic policy associated with this edge or null */
+    /** the Traffic Policy associated with this edge or null */
     trafficPolicy?: EndpointTrafficPolicy;
 }
 export interface TCPEdge {
@@ -1257,7 +1303,7 @@ export interface TCPEdge {
     /** edge modules */
     backend?: EndpointBackend;
     ipRestriction?: EndpointIPPolicy;
-    /** the traffic policy associated with this edge or null */
+    /** the Traffic Policy associated with this edge or null */
     trafficPolicy?: EndpointTrafficPolicy;
 }
 export interface TLSEdgeList {
@@ -1280,7 +1326,7 @@ export interface TLSEdgeCreate {
     ipRestriction?: EndpointIPPolicyMutate;
     mutualTls?: EndpointMutualTLSMutate;
     tlsTermination?: EndpointTLSTermination;
-    /** the traffic policy associated with this edge or null */
+    /** the Traffic Policy associated with this edge or null */
     trafficPolicy?: EndpointTrafficPolicy;
 }
 export interface TLSEdgeUpdate {
@@ -1297,7 +1343,7 @@ export interface TLSEdgeUpdate {
     ipRestriction?: EndpointIPPolicyMutate;
     mutualTls?: EndpointMutualTLSMutate;
     tlsTermination?: EndpointTLSTermination;
-    /** the traffic policy associated with this edge or null */
+    /** the Traffic Policy associated with this edge or null */
     trafficPolicy?: EndpointTrafficPolicy;
 }
 export interface TLSEdge {
@@ -1318,7 +1364,7 @@ export interface TLSEdge {
     ipRestriction?: EndpointIPPolicy;
     mutualTls?: EndpointMutualTLS;
     tlsTermination?: EndpointTLSTermination;
-    /** the traffic policy associated with this edge or null */
+    /** the Traffic Policy associated with this edge or null */
     trafficPolicy?: EndpointTrafficPolicy;
 }
 export interface Endpoint {
@@ -1339,7 +1385,7 @@ export interface Endpoint {
     hostport: string;
     host?: string;
     port?: number;
-    /** whether the endpoint is `ephemeral` (served directly by an agent-initiated tunnel) or `edge` (served by an edge) or `cloud (represents a cloud endpoint)` */
+    /** whether the endpoint is `ephemeral` (served directly by an agent-initiated tunnel) or `edge` (served by an edge) or `cloud` (represents a Cloud Endpoint) */
     type: string;
     /** user-supplied metadata of the associated tunnel or edge object */
     metadata?: string;
@@ -1361,7 +1407,7 @@ export interface Endpoint {
     url?: string;
     /** The ID of the owner (bot or user) that owns this endpoint */
     principal?: Ref;
-    /** The traffic policy attached to this endpoint */
+    /** The Traffic Policy attached to this endpoint */
     trafficPolicy?: string;
     /** the bindings associated with this endpoint */
     bindings?: Array<string>;
@@ -1385,9 +1431,9 @@ export interface EndpointList {
 export interface EndpointCreate {
     /** the url of the endpoint */
     url: string;
-    /** Type of endpoint. Only 'cloud' is currently supported (represents a cloud endpoint). Defaults to 'cloud' if not specified. */
+    /** Type of endpoint. Only 'cloud' is currently supported (represents a Cloud Endpoint). Defaults to 'cloud' if not specified. */
     type: string;
-    /** The traffic policy attached to this endpoint */
+    /** The Traffic Policy attached to this endpoint */
     trafficPolicy: string;
     /** user-supplied description of the associated tunnel */
     description?: string;
@@ -1402,10 +1448,6 @@ export interface EndpointListArgs {
     beforeId?: string;
     /** Constrains the number of results in the dataset. See the [API Overview](https://ngrok.com/docs/api/index#pagination) for details. */
     limit?: string;
-    /** Filter results by endpoint IDs. Deprecated: use `filter` instead. */
-    id?: Array<string>;
-    /** Filter results by endpoint URLs. Deprecated: use `filter` instead. */
-    url?: Array<string>;
     /** A CEL expression to filter the list results. Supports logical and comparison operators to match on fields such as `id`, `metadata`, `created_at`, and more. See ngrok API Filtering for syntax and field details: https://ngrok.com/docs/api/api-filtering. */
     filter?: string;
 }
@@ -1414,7 +1456,7 @@ export interface EndpointUpdate {
     id: string;
     /** the url of the endpoint */
     url?: string;
-    /** The traffic policy attached to this endpoint */
+    /** The Traffic Policy attached to this endpoint */
     trafficPolicy?: string;
     /** user-supplied description of the associated tunnel */
     description?: string;
@@ -1508,6 +1550,10 @@ export interface EventTargetDatadog {
     service?: string;
     /** Datadog site to send event to. */
     ddsite?: string;
+    /** Hostname of a Datadog-compatible log intake to send events to instead of a Datadog site, with an optional path prefix such as intake.example.com/dd. Events go to the /api/v2/logs path after the prefix over HTTPS. Set either this or ddsite, not both. */
+    intakeHost?: string;
+    /** How to send the API key. dd_api_key (the default) sends the DD-API-KEY header. bearer sends an Authorization: Bearer header. */
+    authScheme?: string;
 }
 export interface EventTargetAzureLogsIngestion {
     /** Tenant ID for the Azure account */
@@ -1759,7 +1805,7 @@ export interface ReservedAddrCreate {
     description?: string;
     /** arbitrary user-defined machine-readable data of this reserved address. Optional, max 4096 bytes. */
     metadata?: string;
-    /** reserve the address in this geographic ngrok datacenter. Optional, default is us. (au, eu, ap, us, jp, in, sa) */
+    /** reserve the address in this geographic ngrok datacenter. Optional, default is `us`. (`au`, `eu`, `ap`, `us`, `jp`, `in`, `sa`) */
     region: string;
 }
 export interface ReservedAddrUpdate {
@@ -1782,7 +1828,7 @@ export interface ReservedAddr {
     metadata?: string;
     /** hostname:port of the reserved address that was assigned at creation time */
     addr: string;
-    /** reserve the address in this geographic ngrok datacenter. Optional, default is us. (au, eu, ap, us, jp, in, sa) */
+    /** reserve the address in this geographic ngrok datacenter. Optional, default is `us`. (`au`, `eu`, `ap`, `us`, `jp`, `in`, `sa`) */
     region: string;
 }
 export interface ReservedAddrList {
@@ -1796,7 +1842,7 @@ export interface ReservedAddrList {
 export interface ReservedDomainCreate {
     /** hostname of the reserved domain */
     domain: string;
-    /** deprecated: With the launch of the ngrok Global Network domains traffic is now handled globally. This field applied only to endpoints. Note that agents may still connect to specific regions. Optional, null by default. (au, eu, ap, us, jp, in, sa) */
+    /** deprecated: With the launch of the ngrok Global Network domains traffic is now handled globally. This field applied only to endpoints. Note that agents may still connect to specific regions. Optional, null by default. (`au`, `eu`, `ap`, `us`, `jp`, `in`, `sa`) */
     region: string;
     /** human-readable description of what this reserved domain will be used for */
     description?: string;
@@ -1806,7 +1852,7 @@ export interface ReservedDomainCreate {
     certificateId?: string;
     /** configuration for automatic management of TLS certificates for this domain, or null if automatic management is disabled. Optional, mutually exclusive with `certificate_id`. */
     certificateManagementPolicy?: ReservedDomainCertPolicy;
-    /** DNS resolver targets configured for the reserved domain, or empty for "global" resolution. */
+    /** Region and IP resolution targets configured for the Domain. */
     resolvesTo?: Array<ReservedDomainResolvesToEntry>;
 }
 export interface ReservedDomainUpdate {
@@ -1819,7 +1865,7 @@ export interface ReservedDomainUpdate {
     certificateId?: string;
     /** configuration for automatic management of TLS certificates for this domain, or null if automatic management is disabled. Optional, mutually exclusive with `certificate_id`. */
     certificateManagementPolicy?: ReservedDomainCertPolicy;
-    /** DNS resolver targets configured for the reserved domain, or empty for "global" resolution. */
+    /** Region and IP resolution targets configured for the Domain. */
     resolvesTo?: Array<ReservedDomainResolvesToEntry>;
 }
 export interface ReservedDomain {
@@ -1835,9 +1881,9 @@ export interface ReservedDomain {
     metadata?: string;
     /** hostname of the reserved domain */
     domain: string;
-    /** deprecated: With the launch of the ngrok Global Network domains traffic is now handled globally. This field applied only to endpoints. Note that agents may still connect to specific regions. Optional, null by default. (au, eu, ap, us, jp, in, sa) */
+    /** deprecated: With the launch of the ngrok Global Network domains traffic is now handled globally. This field applied only to endpoints. Note that agents may still connect to specific regions. Optional, null by default. (`au`, `eu`, `ap`, `us`, `jp`, `in`, `sa`) */
     region: string;
-    /** DNS CNAME target for a custom hostname, or null if the reserved domain is a subdomain of an ngrok owned domain (e.g. *.ngrok.app) */
+    /** DNS CNAME target for a custom hostname, or null if the reserved domain is a subdomain of an ngrok owned domain (for example, *.ngrok.app) */
     cnameTarget?: string;
     /** object referencing the TLS certificate used for connections to this domain. This can be either a user-uploaded certificate, the most recently issued automatic one, or null otherwise. */
     certificate?: Ref;
@@ -1847,7 +1893,7 @@ export interface ReservedDomain {
     certificateManagementStatus?: ReservedDomainCertStatus;
     /** DNS CNAME target for the host _acme-challenge.example.com, where example.com is your reserved domain name. This is required to issue certificates for wildcard, non-ngrok reserved domains. Must be null for non-wildcard domains and ngrok subdomains. */
     acmeChallengeCnameTarget?: string;
-    /** DNS resolver targets configured for the reserved domain, or empty for "global" resolution. */
+    /** Region and IP resolution targets configured for the Domain. */
     resolvesTo?: Array<ReservedDomainResolvesToEntry>;
 }
 export interface ReservedDomainList {
@@ -1952,12 +1998,16 @@ export interface ServiceUser {
     active: boolean;
     /** timestamp when the api key was created, RFC 3339 format */
     createdAt: Date;
+    /** roles the service user holds, in a fixed order. Accepts developer, developer-readonly, and team-manager. Roles limit the service user's access tokens. They do not limit its API keys. */
+    roles: Array<string>;
 }
 export interface ServiceUserCreate {
     /** human-readable name used to identify the service */
     name: string;
     /** whether or not the service is active */
     active?: boolean;
+    /** roles the service user holds. Defaults to developer. Any other choice needs a plan with role-based access control. */
+    roles?: Array<string>;
 }
 export interface ServiceUserUpdate {
     id: string;
@@ -1965,6 +2015,8 @@ export interface ServiceUserUpdate {
     name?: string;
     /** whether or not the service is active */
     active?: boolean;
+    /** roles that replace the service user's current roles. Any choice other than developer needs a plan with role-based access control. */
+    roles?: Array<string>;
 }
 export interface ServiceUserList {
     /** the list of all service users on this account */
@@ -2022,7 +2074,7 @@ export interface SSHCredentialCreate {
     description?: string;
     /** arbitrary user-defined machine-readable data of this ssh credential. Optional, max 4096 bytes. */
     metadata?: string;
-    /** optional list of ACL rules. If unspecified, the credential will have no restrictions. The only allowed ACL rule at this time is the `bind` rule. The `bind` rule allows the caller to restrict what domains, addresses, and labels the token is allowed to bind. For example, to allow the token to open a tunnel on example.ngrok.io your ACL would include the rule `bind:example.ngrok.io`. Bind rules for domains may specify a leading wildcard to match multiple domains with a common suffix. For example, you may specify a rule of `bind:*.example.com` which will allow `x.example.com`, `y.example.com`, `*.example.com`, etc. Bind rules for labels may specify a wildcard key and/or value to match multiple labels. For example, you may specify a rule of `bind:*=example` which will allow `x=example`, `y=example`, etc. A rule of `'*'` is equivalent to no acl at all and will explicitly permit all actions. */
+    /** optional list of ACL rules. If unspecified, the credential will have no restrictions. ACL rules include the `bind` rule and the `traffic_policy:deny` rule. The `bind` rule allows the caller to restrict what domains, addresses, and labels the token is allowed to bind. For example, to allow the token to open a tunnel on example.ngrok.io your ACL would include the rule `bind:example.ngrok.io`. Bind rules for domains may specify a leading wildcard to match multiple domains with a common suffix. For example, you may specify a rule of `bind:*.example.com` which will allow `x.example.com`, `y.example.com`, `*.example.com`, etc. Bind rules for labels may specify a wildcard key and/or value to match multiple labels. For example, you may specify a rule of `bind:*=example` which will allow `x=example`, `y=example`, etc. The `traffic_policy:deny` rule stops the token from setting a Traffic Policy on its agent endpoints. Without it, an agent can use a Traffic Policy to forward traffic to any other endpoint in the account. This is true even when `bind` rules restrict the endpoints it can create. A rule of `'*'` permits all binds. It does not override `traffic_policy:deny`. */
     acl: Array<string>;
     /** the PEM-encoded public key of the SSH keypair that will be used to authenticate */
     publicKey: string;
@@ -2035,7 +2087,7 @@ export interface SSHCredentialUpdate {
     description?: string;
     /** arbitrary user-defined machine-readable data of this ssh credential. Optional, max 4096 bytes. */
     metadata?: string;
-    /** optional list of ACL rules. If unspecified, the credential will have no restrictions. The only allowed ACL rule at this time is the `bind` rule. The `bind` rule allows the caller to restrict what domains, addresses, and labels the token is allowed to bind. For example, to allow the token to open a tunnel on example.ngrok.io your ACL would include the rule `bind:example.ngrok.io`. Bind rules for domains may specify a leading wildcard to match multiple domains with a common suffix. For example, you may specify a rule of `bind:*.example.com` which will allow `x.example.com`, `y.example.com`, `*.example.com`, etc. Bind rules for labels may specify a wildcard key and/or value to match multiple labels. For example, you may specify a rule of `bind:*=example` which will allow `x=example`, `y=example`, etc. A rule of `'*'` is equivalent to no acl at all and will explicitly permit all actions. */
+    /** optional list of ACL rules. If unspecified, the credential will have no restrictions. ACL rules include the `bind` rule and the `traffic_policy:deny` rule. The `bind` rule allows the caller to restrict what domains, addresses, and labels the token is allowed to bind. For example, to allow the token to open a tunnel on example.ngrok.io your ACL would include the rule `bind:example.ngrok.io`. Bind rules for domains may specify a leading wildcard to match multiple domains with a common suffix. For example, you may specify a rule of `bind:*.example.com` which will allow `x.example.com`, `y.example.com`, `*.example.com`, etc. Bind rules for labels may specify a wildcard key and/or value to match multiple labels. For example, you may specify a rule of `bind:*=example` which will allow `x=example`, `y=example`, etc. The `traffic_policy:deny` rule stops the token from setting a Traffic Policy on its agent endpoints. Without it, an agent can use a Traffic Policy to forward traffic to any other endpoint in the account. This is true even when `bind` rules restrict the endpoints it can create. A rule of `'*'` permits all binds. It does not override `traffic_policy:deny`. */
     acl?: Array<string>;
 }
 export interface SSHCredential {
@@ -2051,7 +2103,7 @@ export interface SSHCredential {
     metadata?: string;
     /** the PEM-encoded public key of the SSH keypair that will be used to authenticate */
     publicKey: string;
-    /** optional list of ACL rules. If unspecified, the credential will have no restrictions. The only allowed ACL rule at this time is the `bind` rule. The `bind` rule allows the caller to restrict what domains, addresses, and labels the token is allowed to bind. For example, to allow the token to open a tunnel on example.ngrok.io your ACL would include the rule `bind:example.ngrok.io`. Bind rules for domains may specify a leading wildcard to match multiple domains with a common suffix. For example, you may specify a rule of `bind:*.example.com` which will allow `x.example.com`, `y.example.com`, `*.example.com`, etc. Bind rules for labels may specify a wildcard key and/or value to match multiple labels. For example, you may specify a rule of `bind:*=example` which will allow `x=example`, `y=example`, etc. A rule of `'*'` is equivalent to no acl at all and will explicitly permit all actions. */
+    /** optional list of ACL rules. If unspecified, the credential will have no restrictions. ACL rules include the `bind` rule and the `traffic_policy:deny` rule. The `bind` rule allows the caller to restrict what domains, addresses, and labels the token is allowed to bind. For example, to allow the token to open a tunnel on example.ngrok.io your ACL would include the rule `bind:example.ngrok.io`. Bind rules for domains may specify a leading wildcard to match multiple domains with a common suffix. For example, you may specify a rule of `bind:*.example.com` which will allow `x.example.com`, `y.example.com`, `*.example.com`, etc. Bind rules for labels may specify a wildcard key and/or value to match multiple labels. For example, you may specify a rule of `bind:*=example` which will allow `x=example`, `y=example`, etc. The `traffic_policy:deny` rule stops the token from setting a Traffic Policy on its agent endpoints. Without it, an agent can use a Traffic Policy to forward traffic to any other endpoint in the account. This is true even when `bind` rules restrict the endpoints it can create. A rule of `'*'` permits all binds. It does not override `traffic_policy:deny`. */
     acl: Array<string>;
     /** If supplied at credential creation, ownership will be assigned to the specified User or Bot. Only admins may specify an owner other than themselves. Defaults to the authenticated User or Bot. */
     ownerId?: string;
