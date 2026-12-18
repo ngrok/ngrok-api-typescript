@@ -17,7 +17,7 @@ export class AbuseReports {
     this.httpClient = httpClient;
   }
   /**
-   * Creates a new abuse report which will be reviewed by our system and abuse response team. This API is only available to authorized accounts. Contact abuse@ngrok.com to request access
+   * Creates a new abuse report which will be reviewed by the ngrok abuse system and response team. This API is only available to authorized accounts. Contact abuse@ngrok.com to request access
    */
   public create(
     arg: datatypes.AbuseReportCreate
@@ -35,6 +35,126 @@ export class AbuseReports {
     return this.httpClient
       .url(`/abuse_reports/${id}`)
       .get()
+      .json(payload => util.deserializeResult(payload))
+      .then(f => f, util.onRejected);
+  }
+}
+
+/**
+ * Access tokens are scoped bearer credentials for the ngrok agent, the ngrok
+ API, and the ngrok MCP server. A token acts as its owner, a user or a
+ service user, and can use only its scopes, and only while the owner's
+ current role still grants them. The token value is returned only when it
+ is created; store it securely.
+ */
+export class PersonalAccessTokens {
+  private httpClient: Wretcher;
+
+  /** Do not construct this object directly, use the <code>personalAccessTokens</code> property of an <code>Ngrok</code> client object instead. */
+  public constructor(httpClient: Wretcher) {
+    this.httpClient = httpClient;
+  }
+  /**
+   * Create a new access token. The token value is returned only in this response and can't be retrieved later. If you lose it, create a new token.
+   */
+  public create(
+    arg: datatypes.PersonalAccessTokenCreate
+  ): Promise<datatypes.PersonalAccessToken> {
+    return this.httpClient
+      .url(`/access_tokens`)
+      .post(util.serializeArgument(arg))
+      .json(payload => util.deserializeResult(payload))
+      .then(f => f, util.onRejected);
+  }
+  /**
+   * Delete an access token by ID. The token stops working within about two minutes and disappears from Get/List, but is not permanently removed -- it may be restored by an ngrok operator as part of a support request. Agents that connected with the token disconnect when it stops working, and they cannot reconnect with it.
+   */
+  public delete(id): Promise<void> {
+    return this.httpClient
+      .url(`/access_tokens/${id}`)
+      .delete()
+      .res()
+      .then(f => f, util.onRejected);
+  }
+  /**
+   * Revoke an access token by ID. The token stops working within about two minutes. Unlike Delete, a revoked token remains visible in Get/List responses. Agents that connected with the token disconnect when it stops working, and they cannot reconnect with it.
+   */
+  public revoke(id): Promise<void> {
+    return this.httpClient
+      .url(`/access_tokens/${id}/revoke`)
+      .post('{}')
+      .res()
+      .then(f => f, util.onRejected);
+  }
+  /**
+   * Get an access token by ID.
+   */
+  public get(id): Promise<datatypes.PersonalAccessToken> {
+    return this.httpClient
+      .url(`/access_tokens/${id}`)
+      .get()
+      .json(payload => util.deserializeResult(payload))
+      .then(f => f, util.onRejected);
+  }
+  /**
+   * List all access tokens for this account
+   */
+  public async list(
+    beforeId?: string,
+    limit?: string
+  ): Promise<Array<datatypes.PersonalAccessToken>> {
+    const array: Array<datatypes.PersonalAccessToken> = [];
+    for await (const item of this._asyncList(beforeId, limit)) {
+      array.push(item);
+    }
+    return array;
+  }
+
+  private _pagedList(
+    arg: datatypes.FilteredPaging
+  ): Promise<datatypes.PersonalAccessTokenList> {
+    return this.httpClient
+      .url(`/access_tokens`)
+      .query(arg)
+      .get()
+      .json(payload => util.deserializeResult(payload))
+      .then(util.onFulfilled, util.onRejected);
+  }
+
+  private async *_asyncList(beforeId: string, limit = '100') {
+    let nextPage = 'initial loop';
+    let page: datatypes.FilteredPaging = { limit: limit };
+
+    if (beforeId) {
+      page.beforeId = beforeId;
+    }
+
+    while (nextPage) {
+      const pagedList = await this._pagedList(page);
+      nextPage = pagedList.nextPageUri;
+      const items: datatypes.PersonalAccessToken[] = pagedList.tokens;
+
+      if (nextPage) {
+        page = {
+          beforeId: items[items.length - 1].id,
+          limit: limit,
+        };
+      }
+
+      for (const item of items) {
+        yield item;
+      }
+    }
+  }
+  /**
+   * Update the description or scopes of an access token by ID.
+   */
+  public update(
+    arg: datatypes.PersonalAccessTokenUpdate
+  ): Promise<datatypes.PersonalAccessToken> {
+    return this.httpClient
+      .url(`/access_tokens/${arg.id}`)
+      .patch(util.serializeArgument(arg))
       .json(payload => util.deserializeResult(payload))
       .then(f => f, util.onRejected);
   }
@@ -147,7 +267,7 @@ export class AgentIngresses {
  * API Keys are used to authenticate to the [ngrok
  API](https://ngrok.com/docs/api#authentication). You may use the API itself
  to provision and manage API Keys but you'll need to provision your first API
- key from the [API Keys page](https://dashboard.ngrok.com/api/keys) on your
+ key from the [API Keys page](https://dashboard.ngrok.com/api-keys) on your
  ngrok.com dashboard.
  */
 export class APIKeys {
@@ -2466,7 +2586,7 @@ export class Endpoints {
     this.httpClient = httpClient;
   }
   /**
-   * Create an endpoint, currently available only for cloud endpoints
+   * Create an endpoint, currently available only for Cloud Endpoints
    */
   public create(arg: datatypes.EndpointCreate): Promise<datatypes.Endpoint> {
     return this.httpClient
@@ -2536,7 +2656,7 @@ export class Endpoints {
       .then(f => f, util.onRejected);
   }
   /**
-   * Update an Endpoint by ID, currently available only for cloud endpoints
+   * Update an Endpoint by ID, currently available only for Cloud Endpoints
    */
   public update(arg: datatypes.EndpointUpdate): Promise<datatypes.Endpoint> {
     return this.httpClient
@@ -2546,7 +2666,7 @@ export class Endpoints {
       .then(f => f, util.onRejected);
   }
   /**
-   * Delete an Endpoint by ID, currently available only for cloud endpoints
+   * Delete an Endpoint by ID, currently available only for Cloud Endpoints
    */
   public delete(id): Promise<void> {
     return this.httpClient
@@ -3261,7 +3381,7 @@ export class ReservedAddrs {
 
 /**
  * Reserved Domains are hostnames that you can listen for traffic on. Domains
- can be used to listen for http, https or tls traffic. You may use a domain
+ can be used to listen for http, https, or tls traffic. You may use a domain
  that you own by creating a CNAME record specified in the returned resource.
  This CNAME record points traffic for that domain to ngrok's edge servers.
  */
