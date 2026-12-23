@@ -69,7 +69,7 @@ export interface PersonalAccessTokenCreate {
     expiresAt?: Date;
     /** scopes this token can use, for example `["endpoints:read"]`. Each must be a scope you can grant. */
     scopes?: Array<string>;
-    /** optional rules that limit what this token can reach. `bind:` rules limit the endpoints its agent can start. `traffic_policy:deny` stops its agent from setting a traffic policy. The acl doesn't limit the API calls the token's scopes allow. */
+    /** optional rules that limit what this token can reach. `bind:` rules limit the endpoints its agent can start. `connect:` rules limit the private endpoints it can dial, for example `connect:*.staging.internal`. `traffic_policy:deny` stops its agent from setting a Traffic Policy. The acl doesn't limit the API calls the token's scopes allow. */
     acl?: Array<string>;
 }
 export interface PersonalAccessToken {
@@ -99,6 +99,8 @@ export interface PersonalAccessTokenUpdate {
     description?: string;
     /** replaces the token's scopes. Omit to keep them. */
     scopes?: Array<string>;
+    /** replaces the token's acl rules. Omit to keep them. An empty list removes the acl. */
+    acl?: Array<string>;
 }
 export interface PersonalAccessTokenList {
     /** list of access tokens visible to the authenticated account */

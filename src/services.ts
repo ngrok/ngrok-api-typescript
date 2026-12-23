@@ -147,7 +147,7 @@ export class PersonalAccessTokens {
     }
   }
   /**
-   * Update the description or scopes of an access token by ID.
+   * Update the description, scopes, or acl of an access token by ID.
    */
   public update(
     arg: datatypes.PersonalAccessTokenUpdate

@@ -51,7 +51,7 @@ export declare class PersonalAccessTokens {
     private _pagedList;
     private _asyncList;
     /**
-     * Update the description or scopes of an access token by ID.
+     * Update the description, scopes, or acl of an access token by ID.
      */
     update(arg: datatypes.PersonalAccessTokenUpdate): Promise<datatypes.PersonalAccessToken>;
 }
